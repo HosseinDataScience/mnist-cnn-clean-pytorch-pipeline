@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Dataset folder
+data/
+
+# Trained model files
+models/
+
+# Generated outputs
+outputs/
+
+# PyCharm settings
+.idea/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+
+
