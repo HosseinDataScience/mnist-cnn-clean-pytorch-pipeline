@@ -6,13 +6,15 @@
 import torch
 import torch.nn as nn
 import torch.optim as optim
+import matplotlib.pyplot as plt
 
 from config import (
     EPOCHS,
     LEARNING_RATE,
     SEED,
     MODEL_DIR,
-    MODEL_PATH
+    MODEL_PATH,
+    PLOTS_DIR
 )
 
 from dataset import get_mnist_loaders
@@ -89,6 +91,39 @@ def evaluate(model, test_loader, criterion, device):
     return average_loss, accuracy
 
 
+def save_training_plots(
+    train_losses,
+    test_losses,
+    train_accuracies,
+    test_accuracies,
+    plots_dir
+):
+    """
+    Save loss and accuracy curves after training.
+    """
+
+    epochs = range(1, len(train_losses) + 1)
+
+    plt.figure()
+    plt.plot(epochs, train_losses, label="Train Loss")
+    plt.plot(epochs, test_losses, label="Test Loss")
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("Training and Test Loss")
+    plt.legend()
+    plt.savefig(f"{plots_dir}/loss_curve.png")
+    plt.close()
+
+    plt.figure()
+    plt.plot(epochs, train_accuracies, label="Train Accuracy")
+    plt.plot(epochs, test_accuracies, label="Test Accuracy")
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy")
+    plt.title("Training and Test Accuracy")
+    plt.legend()
+    plt.savefig(f"{plots_dir}/accuracy_curve.png")
+    plt.close()
+
 def main():
     """
     Main training pipeline.
@@ -96,6 +131,7 @@ def main():
 
     set_seed(SEED)
     create_dir(MODEL_DIR)
+    create_dir(PLOTS_DIR)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -110,6 +146,11 @@ def main():
         model.parameters(),
         lr=LEARNING_RATE
     )
+
+    train_losses = []
+    train_accuracies = []
+    test_losses = []
+    test_accuracies = []
 
     for epoch in range(EPOCHS):
         train_loss, train_acc = train_one_epoch(
@@ -134,9 +175,22 @@ def main():
             f"Test Loss: {test_loss:.4f} | "
             f"Test Acc: {test_acc:.4f}"
         )
+        train_losses.append(train_loss)
+        train_accuracies.append(train_acc)
+        test_losses.append(test_loss)
+        test_accuracies.append(test_acc)
 
     torch.save(model.state_dict(), MODEL_PATH)
     print(f"Model saved to: {MODEL_PATH}")
+    save_training_plots(
+        train_losses=train_losses,
+        test_losses=test_losses,
+        train_accuracies=train_accuracies,
+        test_accuracies=test_accuracies,
+        plots_dir=PLOTS_DIR
+    )
+
+    print(f"Training plots saved to: {PLOTS_DIR}")
 
 
 if __name__ == "__main__":

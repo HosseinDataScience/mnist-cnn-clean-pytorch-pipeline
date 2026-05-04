@@ -13,5 +13,6 @@ SEED = 42
 DATA_DIR = "./data"
 MODEL_DIR = "./models"
 OUTPUT_DIR = "./outputs"
+PLOTS_DIR = "./outputs/plots"
 
 MODEL_PATH = "./models/mnist_cnn.pth"
